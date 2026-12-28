@@ -121,10 +121,13 @@ curl -H "X-Api-Key: choose-a-key" http://localhost:8080/api/files/report
 
 ## How tracking works
 
-Each CSV that gets as far as processing is recorded with its name, size, start time, duration and result. Requests rejected earlier (bad key, wrong file type, missing field, too large) are not. The same details are written to the log.
+Every processed CSV is recorded with its name, size, start time, duration and result. Requests rejected before processing, such as a bad key or wrong file type, are not.
 
-The report lists the latest 100 files, newest first, while the counts cover every file in the history.
+The report shows total counts and the latest 100 files. Entries are also saved to `data/processed-files.jsonl`, so the report survives a restart. Set `Tracking__FilePath` to change the location. The uploaded CSVs are not kept.
 
-The report is served from memory. Each entry is also added to `data/processed-files.jsonl`, one JSON object per line, and that file is read at startup to restore the report. Set `Tracking__FilePath` to store it somewhere else, or delete the file while the app is stopped to start over. The uploaded CSVs themselves are not kept.
+## Possible improvements
 
-The file is meant for a single instance and is never trimmed. A database would be the next step for running several instances or keeping a long history.
+These are not implemented, but would make sense for a larger setup:
+
+- **Database:** store the history in PostgreSQL, SQL Server or a managed service such as Amazon RDS or Azure SQL, so several instances can share it.
+- **Central logging:** the app logs to the console, which services like AWS CloudWatch, Azure Monitor or Google Cloud Logging can collect from the container.
