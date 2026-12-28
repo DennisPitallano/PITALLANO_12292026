@@ -8,8 +8,10 @@ With Docker:
 
 ```
 docker build -t file-processor .
-docker run --rm -p 8080:8080 -e ApiKey=choose-a-key file-processor
+docker run --rm -p 8080:8080 -e ApiKey=choose-a-key -v file-processor-data:/app/data file-processor
 ```
+
+The volume keeps the processing history when the container is replaced.
 
 Or with the .NET 10 SDK:
 
@@ -110,4 +112,8 @@ curl -H "X-Api-Key: choose-a-key" http://localhost:8080/api/files/report
 
 Each CSV that gets as far as processing is recorded with its name, size, start time, duration and result. Requests rejected earlier (bad key, wrong file type, missing field, too large) are not. The same details are written to the log.
 
-The report lists the latest 100 files, newest first, while the counts cover every file since startup. It is all held in memory, so a restart clears it and multiple instances would each have their own report. A database would be the next step if the history had to last.
+The report lists the latest 100 files, newest first, while the counts cover every file in the history.
+
+The report is served from memory. Each entry is also added to `data/processed-files.jsonl`, one JSON object per line, and that file is read at startup to restore the report. Set `Tracking__FilePath` to store it somewhere else, or delete the file while the app is stopped to start over. The uploaded CSVs themselves are not kept.
+
+The file is meant for a single instance and is never trimmed. A database would be the next step for running several instances or keeping a long history.
