@@ -12,14 +12,21 @@ public static class FileEndpoints
 
     public static void MapFileEndpoints(this IEndpointRouteBuilder app)
     {
-        var files = app.MapGroup("/api/files");
+        var files = app.MapGroup("/api/files")
+            .WithTags("Files")
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         // Antiforgery only matters for cookie auth, callers here send a header
         files.MapPost("/", UploadAsync)
+            .WithSummary("Summarize a CSV column")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType)
             .WithMetadata(new RequestSizeLimitAttribute(MaxRequestSize))
             .DisableAntiforgery();
 
-        files.MapGet("/report", (FileTracker tracker) => tracker.GetReport());
+        files.MapGet("/report", (FileTracker tracker) => tracker.GetReport())
+            .WithSummary("Get counts and recent files");
     }
 
     private static async Task<Results<Ok<CsvSummary>, ProblemHttpResult>> UploadAsync(

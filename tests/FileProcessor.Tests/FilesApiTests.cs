@@ -96,6 +96,18 @@ public sealed class FilesApiTests : IDisposable
         Assert.Equal(["bad.csv", "good.csv"], report.RecentFiles.Select(f => f.FileName));
     }
 
+    [Theory]
+    [InlineData("Development", HttpStatusCode.OK)]
+    [InlineData("Production", HttpStatusCode.NotFound)]
+    public async Task Docs_are_only_served_in_development(string environment, HttpStatusCode expected)
+    {
+        using var factory = _factory.WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+
+        var response = await factory.CreateClient().GetAsync("/scalar/");
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
     [Fact]
     public async Task Health_check_does_not_need_a_key()
     {

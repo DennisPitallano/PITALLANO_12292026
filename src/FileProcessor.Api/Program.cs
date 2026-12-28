@@ -1,12 +1,14 @@
 using FileProcessor.Api.Endpoints;
 using FileProcessor.Api.Middleware;
+using FileProcessor.Api.OpenApi;
 using FileProcessor.Api.Services;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<ApiKeySecurityTransformer>());
 builder.Services.AddSingleton<CsvProcessor>();
 builder.Services.AddSingleton<FileTracker>();
 
@@ -24,6 +26,7 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseWhen(
