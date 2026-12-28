@@ -19,6 +19,12 @@ dotnet run --project src/FileProcessor.Api
 
 This listens on `http://localhost:5248` and uses the key `local-dev-key` from `appsettings.Development.json`. That key is only for local development. Anywhere else, set the `ApiKey` environment variable. The app won't start without one.
 
+### API docs
+
+In development, open `/scalar` (`http://localhost:5248/scalar` when using `dotnet run`) to browse the API and send requests. Enter the API key under Authentication first.
+
+The docs are off in Docker because the container runs in production mode. Add `-e ASPNETCORE_ENVIRONMENT=Development` to `docker run` to turn them on.
+
 ## Test it
 
 ```
