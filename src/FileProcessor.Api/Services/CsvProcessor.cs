@@ -9,7 +9,8 @@ public class CsvProcessor
 {
     private static readonly CsvConfiguration Configuration = new(CultureInfo.InvariantCulture)
     {
-        TrimOptions = TrimOptions.Trim
+        TrimOptions = TrimOptions.Trim,
+        MissingFieldFound = null
     };
 
     public async Task<CsvSummary> SummarizeAsync(Stream stream, string column, CancellationToken cancellationToken)
@@ -57,8 +58,7 @@ public class CsvProcessor
             rows++;
 
             // NumberStyles.Float leaves out thousands separators, otherwise "1,5" would be read as 15
-            if (!csv.TryGetField<string>(columnIndex, out var field)
-                || !decimal.TryParse(field, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            if (!decimal.TryParse(csv.GetField(columnIndex), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
             {
                 skipped++;
                 continue;
