@@ -11,18 +11,25 @@ public sealed class FilesApiTests : IDisposable
 {
     private const string ApiKey = "test-key";
 
+    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("file-processor-");
     private readonly WebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
 
     public FilesApiTests()
     {
         _factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting("ApiKey", ApiKey));
+            .WithWebHostBuilder(builder => builder
+                .UseSetting("ApiKey", ApiKey)
+                .UseSetting("Tracking:FilePath", Path.Combine(_directory.FullName, "history.jsonl")));
         _client = _factory.CreateClient();
         _client.DefaultRequestHeaders.Add(ApiKeyMiddleware.HeaderName, ApiKey);
     }
 
-    public void Dispose() => _factory.Dispose();
+    public void Dispose()
+    {
+        _factory.Dispose();
+        _directory.Delete(recursive: true);
+    }
 
     private Task<HttpResponseMessage> Upload(string content, string fileName = "sales.csv", string? column = "price")
     {

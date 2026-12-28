@@ -10,9 +10,13 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<ApiKeySecurityTransformer>());
 builder.Services.AddSingleton<CsvProcessor>();
+builder.Services.AddSingleton<ProcessedFileStore>();
 builder.Services.AddSingleton<FileTracker>();
 
 var app = builder.Build();
+
+// Load the history now so a bad path stops the app at startup, not on the first upload
+app.Services.GetRequiredService<FileTracker>();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
