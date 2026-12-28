@@ -4,16 +4,29 @@ A small ASP.NET Core service that takes a CSV upload, calculates the sum, averag
 
 ## Run it
 
-With Docker:
+### With Docker
+
+Build the image:
 
 ```
 docker build -t file-processor .
+```
+
+Then run it in production mode, which is the default:
+
+```
 docker run --rm -p 8080:8080 -e ApiKey=choose-a-key -v file-processor-data:/app/data file-processor
 ```
 
-The volume keeps the processing history when the container is replaced.
+Or in development mode, which also serves the API docs at `http://localhost:8080/scalar`:
 
-Or with the .NET 10 SDK:
+```
+docker run --rm -p 8080:8080 -e ApiKey=choose-a-key -e ASPNETCORE_ENVIRONMENT=Development -v file-processor-data:/app/data file-processor
+```
+
+The service listens on `http://localhost:8080` either way. The volume keeps the processing history when the container is replaced.
+
+### With the .NET 10 SDK
 
 ```
 dotnet run --project src/FileProcessor.Api
@@ -23,9 +36,7 @@ This listens on `http://localhost:5248` and uses the key `local-dev-key` from `a
 
 ### API docs
 
-In development, open `/scalar` (`http://localhost:5248/scalar` when using `dotnet run`) to browse the API and send requests. Enter the API key under Authentication first.
-
-The docs are off in Docker because the container runs in production mode. Add `-e ASPNETCORE_ENVIRONMENT=Development` to `docker run` to turn them on.
+In development mode, open `/scalar` to browse the API and send requests. Enter the API key under Authentication first. With `dotnet run`, the address is `http://localhost:5248/scalar`. The docs are not served in production mode.
 
 ## Test it
 
