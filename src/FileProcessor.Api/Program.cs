@@ -1,15 +1,24 @@
+using FileProcessor.Api.Endpoints;
 using FileProcessor.Api.Middleware;
+using FileProcessor.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<CsvProcessor>();
+builder.Services.AddSingleton<FileTracker>();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // Missing form fields and oversized uploads are the caller's fault, not a 500
+    StatusCodeSelector = ex => ex is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError
+});
 app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
@@ -22,6 +31,6 @@ app.UseWhen(
     api => api.UseMiddleware<ApiKeyMiddleware>());
 
 app.MapHealthChecks("/health");
-app.MapControllers();
+app.MapFileEndpoints();
 
 app.Run();
