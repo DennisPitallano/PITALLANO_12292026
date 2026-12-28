@@ -1,3 +1,5 @@
+using FileProcessor.Api.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -14,6 +16,10 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments("/api"),
+    api => api.UseMiddleware<ApiKeyMiddleware>());
 
 app.MapHealthChecks("/health");
 app.MapControllers();
